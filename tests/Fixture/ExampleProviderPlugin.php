@@ -8,7 +8,7 @@ use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\GenericProvider;
 use Micro\Plugin\OAuth2\Client\Provider\OAuth2ClientProviderPluginInterface;
 
-final class ExampleProviderPlugin implements OAuth2ClientProviderPluginInterface
+class ExampleProviderPlugin implements OAuth2ClientProviderPluginInterface
 {
     public function getType(): string
     {
