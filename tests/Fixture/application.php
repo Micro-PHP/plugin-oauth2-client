@@ -19,6 +19,7 @@ $settings = [
     'MICRO_OAUTH2_PRIMARY_TYPE' => 'eXample',
     'MICRO_OAUTH2_SECONDARY_TYPE' => 'EXAMPLE',
     'MICRO_OAUTH2_MISSING_TYPE' => 'unregistered',
+    'MICRO_OAUTH2_INVALID_TYPE' => ['Example'],
 ];
 
 if (enum_exists(AppModeEnum::class)) {

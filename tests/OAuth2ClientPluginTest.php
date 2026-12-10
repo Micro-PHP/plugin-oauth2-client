@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Micro\Plugin\OAuth2\Client\Tests;
 
+use Micro\Framework\Kernel\Configuration\DefaultApplicationConfiguration;
+use Micro\Framework\Kernel\Configuration\Exception\InvalidConfigurationException;
+use Micro\Plugin\OAuth2\Client\Configuration\Provider\OAuth2ClientProviderConfiguration;
 use Micro\Plugin\OAuth2\Client\Exception\ProviderAdapterNotRegisteredException;
 use Micro\Plugin\OAuth2\Client\Facade\Oauth2ClientFacadeInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class OAuth2ClientPluginTest extends TestCase
@@ -35,5 +39,21 @@ final class OAuth2ClientPluginTest extends TestCase
         $this->expectExceptionMessage('OAuth2 provider "unregistered" is not registered.');
 
         $this->facade->getProvider('missing');
+    }
+
+    #[TestWith(['absent'])]
+    #[TestWith(['invalid'])]
+    public function testReportsTheProviderTypeSetting(string $name): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('MICRO_OAUTH2_' . strtoupper($name) . '_TYPE');
+        $this->facade->getProvider($name);
+    }
+
+    public function testAllowsAnExplicitlyEmptyClientSecret(): void
+    {
+        $settings = new DefaultApplicationConfiguration(['MICRO_OAUTH2_PORTAL_CLIENT_SECRET' => '']);
+        $provider = new OAuth2ClientProviderConfiguration($settings, 'portal');
+        self::assertSame('', $provider->getClientSecret());
     }
 }

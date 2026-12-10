@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Micro\Plugin\OAuth2\Client\Configuration\Provider;
 
+use Micro\Framework\Kernel\Configuration\Exception\InvalidConfigurationException;
 use Micro\Framework\Kernel\Configuration\PluginRoutingKeyConfiguration;
 
 /**
@@ -32,7 +33,7 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     final public function getType(): string
     {
-        return $this->get(self::CFG_TYPE);
+        return $this->getStringSetting(self::CFG_TYPE);
     }
 
     /**
@@ -40,7 +41,7 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     final public function getClientId(): string
     {
-        return $this->get(self::CFG_CLIENT_ID);
+        return $this->getStringSetting(self::CFG_CLIENT_ID);
     }
 
     /**
@@ -48,7 +49,7 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     final public function getClientSecret(): string
     {
-        return $this->get(self::CFG_CLIENT_SECRET);
+        return $this->getStringSetting(self::CFG_CLIENT_SECRET, allowEmpty: true);
     }
 
     /**
@@ -56,7 +57,7 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     public function getUrlRedirect(): string
     {
-        return rtrim($this->get(self::CFG_URL_REDIRECT), '/');
+        return rtrim($this->getStringSetting(self::CFG_URL_REDIRECT, allowEmpty: true), '/');
     }
 
     /**
@@ -64,7 +65,7 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     public function getUrlAuthorization(): string
     {
-        return  rtrim($this->get(self::CFG_URL_AUTHORIZATION), '/');
+        return rtrim($this->getStringSetting(self::CFG_URL_AUTHORIZATION), '/');
     }
 
     /**
@@ -72,6 +73,16 @@ class OAuth2ClientProviderConfiguration extends PluginRoutingKeyConfiguration im
      */
     public function getUrlResourceOwnerDetails(): string
     {
-        return rtrim($this->get(self::CFG_URL_RESOURCE_OWNER), '/');
+        return rtrim($this->getStringSetting(self::CFG_URL_RESOURCE_OWNER), '/');
+    }
+
+    private function getStringSetting(string $setting, bool $allowEmpty = false): string
+    {
+        $value = $this->get($setting, nullable: $allowEmpty);
+        if (!is_string($value)) {
+            throw new InvalidConfigurationException(sprintf('Configuration key "%s" must be a string.', $this->cfg($setting)));
+        }
+
+        return $value;
     }
 }

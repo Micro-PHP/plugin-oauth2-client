@@ -42,9 +42,9 @@ MICRO_OAUTH2_DEFAULT_CLIENT_URL_REDIRECT=<redirect url>
 ```
 
 
-## Подключение к Micro 1.7
+## Registering the client on Micro 1.7
 
-Вызовите `OAuth2ClientBootstrap::register()` до `run()`. Метод загружает клиент и перечисленные адаптеры в контейнер ядра и применяет конфигурацию по исходным классам плагинов. Этап регистрации заменяет вызов загрузчиков конфигурации и зависимостей для этих плагинов при запуске ядра. Подготовьте каталог `var/proxy` для прокси ядра.
+Call `OAuth2ClientBootstrap::register()` before `run()`. It loads the client and its adapters into the kernel's container, resolves each plugin's configuration by its original class name, and registers its dependencies. Run this registration once per kernel and give the kernel write access to `var/proxy`.
 
 ```php
 use Micro\Framework\Kernel\AppModeEnum;
@@ -61,7 +61,7 @@ $kernel->run();
 $container = $kernel->container();
 ```
 
-Передайте в `$settings` параметры провайдера из примера выше. Если приложение уже создало `DependencyProviderBootLoader` для этого контейнера, передайте его четвёртым аргументом. Ядро 1.7.0 создаёт прокси путём наследования, поэтому класс адаптера должен допускать наследование. Клиент выбирает адаптер по типу и кэширует экземпляр провайдера по имени.
+Pass the provider settings shown above in `$settings`. If the application already has a `DependencyProviderBootLoader` for this container, pass it as the fourth argument. Micro 1.7.0 generates proxies by extending adapter classes, so those classes must allow inheritance. The client resolves adapters by type and caches each provider instance by name.
 
 ## Usage/Examples
 
