@@ -13,9 +13,9 @@ $ composer require micro/plugin-oauth2-client
 And install a specific provider(s).
 
 Available providers:
-[micro/plugin-oauth2-client-keycloak]()
+[micro/plugin-oauth2-client-keycloak](https://github.com/Micro-PHP/plugin-oauth2-keycloak)
 
-Аnd then add plugin to the list of plugins (etc/plugins.php)
+On Micro 1.6, add the plugins to the list in etc/plugins.php.
 
 ```php
 
@@ -42,19 +42,40 @@ MICRO_OAUTH2_DEFAULT_CLIENT_URL_REDIRECT=<redirect url>
 ```
 
 
+## Registering the client on Micro 1.7
+
+Call `OAuth2ClientBootstrap::register()` before `run()`. It loads the client and its adapters into the kernel's container, resolves each plugin's configuration by its original class name, and registers its dependencies. Run this registration once per kernel and give the kernel write access to `var/proxy`.
+
+```php
+use Micro\Framework\Kernel\AppModeEnum;
+use Micro\Framework\Kernel\Configuration\DefaultApplicationConfiguration;
+use Micro\Framework\Kernel\Kernel;
+use Micro\Plugin\OAuth2\Client\Keycloak\OAuth2KeycloakProviderPlugin;
+use Micro\Plugin\OAuth2\Client\OAuth2ClientBootstrap;
+
+$kernel = new Kernel([], [], AppModeEnum::PROD);
+OAuth2ClientBootstrap::register($kernel, new DefaultApplicationConfiguration($settings), [
+    OAuth2KeycloakProviderPlugin::class,
+]);
+$kernel->run();
+$container = $kernel->container();
+```
+
+Pass the provider settings shown above in `$settings`. If the application already has a `DependencyProviderBootLoader` for this container, pass it as the fourth argument. Micro 1.7.0 generates proxies by extending adapter classes, so those classes must allow inheritance. The client resolves adapters by type and caches each provider instance by name.
+
 ## Usage/Examples
 
 Index document
 
 ```php
 
-use use Micro\Plugin\OAuth2\Client\Facade\Oauth2ClientFacadeInterface;
+use Micro\Plugin\OAuth2\Client\Facade\Oauth2ClientFacadeInterface;
 
 /** Unauthorized user */ 
 $client = $container->get(Oauth2ClientFacadeInterface::class);
 $provider = $client->getProvider('default');
 
-$provider->getAuthorizationUrl(); This method will return the full path to the server for user authorization.
+$url = $provider->getAuthorizationUrl();
 
 
 /*** Response from the authorization server with a code */

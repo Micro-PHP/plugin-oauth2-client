@@ -23,7 +23,7 @@ class ProviderAdapterNotRegisteredException extends \RuntimeException
      * @param int|null $code
      * @param \Throwable|null $throwable
      */
-    public function __construct(string $providerType, \Throwable $throwable = null)
+    public function __construct(string $providerType, ?\Throwable $throwable = null)
     {
         parent::__construct(
             sprintf('OAuth2 provider "%s" is not registered.', $providerType),
